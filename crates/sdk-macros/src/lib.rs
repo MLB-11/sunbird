@@ -294,7 +294,7 @@ fn expand(plugin: Plugin, implemented: &[String]) -> syn::Result<proc_macro2::To
       Handler {
          export:  "ui-handler",
          grant:   None,
-         methods: &["ui_event", "render", "action_visible", "message_action", "double_tapped"],
+         methods: &["ui_event", "render", "action_visible", "message_action", "double_tapped", "message_clicked"],
          items:   quote! {
             async fn ui_event(
                _tag: Tag,
@@ -327,6 +327,11 @@ fn expand(plugin: Plugin, implemented: &[String]) -> syn::Result<proc_macro2::To
                _message: &#imports::entities::Message,
             ) -> Option<#imports::ui::Gesture> {
                None
+            }
+
+            /// Whether this plugin takes a click on `message` from Discord.
+            fn message_clicked(_tag: Tag, _message: &#imports::entities::Message) -> bool {
+               false
             }
          },
          forward: quote! {
@@ -367,6 +372,11 @@ fn expand(plugin: Plugin, implemented: &[String]) -> syn::Result<proc_macro2::To
                   message: &#imports::entities::Message,
                ) -> Option<#imports::ui::Gesture> {
                   <#ty as Plugin>::double_tapped(Tag::try_from(tag).ok()?, message)
+               }
+
+               fn message_clicked(tag: u32, message: &#imports::entities::Message) -> bool {
+                  Tag::try_from(tag)
+                     .is_ok_and(|tag| <#ty as Plugin>::message_clicked(tag, message))
                }
             }
          },
