@@ -27,6 +27,7 @@ use sunbird::plugin::{
       Choice,
       MessageAction,
       Mounted,
+      UiError,
       add_message_action,
       add_message_click,
       keys_held,
@@ -114,8 +115,12 @@ impl Plugin for QuickDelete {
       .map_err(|err| err.name())?;
       ACTION.set(Some(action));
       // Phones have no single click to hook, so the action alone stays there.
-      if let Ok(clicks) = add_message_click(CLICK) {
-         CLICKS.set(Some(clicks));
+      match add_message_click(CLICK) {
+         Ok(clicks) => CLICKS.set(Some(clicks)),
+         Err(UiError::NotOnThisPlatform) => {},
+         Err(err) => {
+            write(Level::Warn, &format!("quick-delete: no backspace click: {}", err.name()));
+         },
       }
       Ok(())
    }
