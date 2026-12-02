@@ -50,6 +50,13 @@ struct Options {
       default = true
    )]
    backspace_click:    bool,
+   #[setting(
+      key = "menuAction",
+      title = "Show in message menu",
+      description = "Add Quick Delete to the message menu",
+      default = true
+   )]
+   menu_action:        bool,
 }
 
 const CLICK: u32 = 1;
@@ -136,7 +143,7 @@ impl Plugin for QuickDelete {
    }
 
    fn action_visible(_tag: u32, message: &Message) -> bool {
-      own(message)
+      Options::load().menu_action && own(message)
    }
 
    async fn message_action(_tag: u32, _child: Option<u32>, message: &Message) {
