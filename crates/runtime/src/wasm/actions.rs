@@ -293,7 +293,7 @@ pub fn clicked(message: &str) -> bool {
       };
       let root = lease.root();
       let took = session.blocking(async |accessor, exports| {
-         let Some(handler) = exports.ui.as_ref() else {
+         let Some(handler) = exports.click.as_ref() else {
             return Ok(false);
          };
          let message = accessor.with(|mut access| access.get().table.push(root))?;
